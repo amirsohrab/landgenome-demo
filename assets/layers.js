@@ -1,0 +1,1 @@
+window.LG_LAYERS=[{"name":"light","x":618,"y":37,"w":224,"h":777,"depth":0.4745},{"name":"benches","x":137,"y":781,"w":1186,"h":229,"depth":0.498},{"name":"foliage","x":78,"y":0,"w":1970,"h":1152,"depth":0.9725}];
