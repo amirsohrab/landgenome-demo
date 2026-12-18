@@ -5,3 +5,32 @@
 .vision.inspect-original .photo-shade,.vision.inspect-original .vision-copy{opacity:0!important}
 
 .vision.inspect-original #hero-img{object-fit:contain;background:var(--bg)}
+
+/* V2.1 — shared cinematic backdrop and natural content overlap. */
+.cinematic-story{position:relative;isolation:isolate;background:var(--bg);--origin-reveal:0}
+.cinematic-story .vision{position:absolute;inset:0;height:auto;background:transparent;z-index:0;--scene-veil:0}
+.cinematic-story .photo-stage{position:sticky;top:0;height:100vh;height:100svh}
+.cinematic-story .origin{position:relative;z-index:2;height:158vh;height:158svh;pointer-events:none}
+.cinematic-story .origin-inner{height:100vh;height:100svh;background:transparent;isolation:isolate}
+.cinematic-story .origin-inner::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,#223c28 0%,#101a15 53%,#0d1511 100%);opacity:calc(1 - var(--origin-reveal));pointer-events:none}
+.cinematic-story .origin-exit{display:none}
+.cinematic-story .origin .skip{pointer-events:auto}
+.cinematic-story .origin[data-intro-finished="true"] .skip{visibility:hidden;pointer-events:none}
+.cinematic-story #vision-hold{height:112vh;height:112svh;position:relative;pointer-events:none}
+.cinematic-story .scene-veil{display:none}
+.cinematic-story .vision-controls[data-hidden="true"]{visibility:hidden;pointer-events:none}
+.cinematic-story #about{position:relative;z-index:2;max-width:none;margin:0;min-height:100vh;min-height:100svh;background:linear-gradient(180deg,transparent 0%,rgba(16,26,21,.72) 85px,rgba(16,26,21,.87) 37%,rgba(16,26,21,.97) 78%,#101a15 100%);text-shadow:0 1px 12px #0008}
+.cinematic-story #about .workflow{max-width:1324px}
+.cinematic-story #about .intro-copy{max-width:1040px}
+.cinematic-story #about .notice{background:#101a1580}
+.cinematic-story .photo-frame canvas{transition:opacity .16s linear}
+@media(max-width:650px){.cinematic-story .origin{height:150vh;height:150svh}.cinematic-story #vision-hold{height:95vh;height:95svh}.cinematic-story #about{background:linear-gradient(180deg,transparent 0%,rgba(16,26,21,.78) 65px,rgba(16,26,21,.94) 42%,#101a15 94%)}}
+@media(prefers-reduced-motion:reduce){.cinematic-story .origin{height:100vh;height:100svh}.cinematic-story #vision-hold{height:100vh;height:100svh}.cinematic-story .photo-frame canvas{transition:none}.cinematic-story .origin-inner::before{opacity:1}.cinematic-story .vision-controls[data-hidden="true"]{visibility:hidden}.cinematic-story #about{background:var(--bg);text-shadow:none}}
+
+/* V2.2 — scroll-linked background travel, not a fixed final image. */
+.cinematic-story .origin{height:150vh;height:150svh}
+.cinematic-story #vision-hold{height:96vh;height:96svh}
+.cinematic-story .photo-stage{transform:translate3d(0,var(--background-travel,0px),0);will-change:transform}
+.cinematic-story #about{background:linear-gradient(180deg,rgba(16,26,21,.15) 0%,rgba(16,26,21,.84) 85px,rgba(16,26,21,.96) 33%,#101a15 75%)}
+@media(max-width:650px){.cinematic-story .origin{height:145vh;height:145svh}.cinematic-story #vision-hold{height:84vh;height:84svh}.cinematic-story #about{background:linear-gradient(180deg,rgba(16,26,21,.15) 0%,rgba(16,26,21,.86) 65px,rgba(16,26,21,.97) 34%,#101a15 70%)}}
+@media(prefers-reduced-motion:reduce){.cinematic-story .origin,.cinematic-story #vision-hold{height:100vh;height:100svh}.cinematic-story .photo-stage{transform:none;will-change:auto}.cinematic-story #about{background:var(--bg)}}
