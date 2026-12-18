@@ -22,6 +22,7 @@ $('plant-run').onclick=()=>{compare=false;plantControls();drawPlant(true);setTim
 const workflow=[['about','Site & context','سایت و بستر','Boundary / constraints','مرز و قیود'],['genetic','Macro GA','ژنتیک کلان','Compare zoning','مقایسه پهنه‌ها'],['micro','Micro-grid','ریزفضا','Allocate uses','تخصیص کاربری'],['circulation','Path & plaza','مسیر و پلازا','Connect destinations','اتصال مقصدها'],['planting','Planting','کاشت','Generate patterns','تولید الگو'],['spatial','3D studio','سه‌بعدی','Visualize design','تجسم طرح']];const modules=[['materials','Material intelligence','شناخت و تخصیص مصالح','Assign surface systems, review layers, indicative quantities, waste and user-entered rates. Unknown technical properties stay unknown; detailing is conceptual.','سیستم سطح، لایه‌ها، متره مفهومی، پرت و نرخ‌های واردشده توسط کاربر بررسی می‌شوند. خصوصیات نامعلوم پر نمی‌شوند و دیتیل‌ها مفهومی هستند.'],['lighting','Lighting studio','استودیوی نورپردازی','Place fixtures, compare day/night and review geometric coverage and indicative energy. Lux, glare and electrical engineering are not validated.','جانمایی چراغ‌ها، مقایسه روز/شب، پوشش هندسی و انرژی مفهومی؛ لوکس، خیرگی و طراحی برق اعتبارسنجی نشده‌اند.'],['assistant','Design assistant','دستیار طراحی','Review plant data, design assumptions and exploratory what-if scenarios. A standalone research module exists; full integrated Seasonal Twin remains future work.','مرور داده‌های گیاهی، فرضیات طراحی و سناریوهای اکتشافی. نمونه پژوهشی مستقل وجود دارد؛ دوقلوی فصلی یکپارچه هنوز در توسعه است.'],['studio','Spatial detailing','جزئیات و مبلمان','Review the relationship between circulation, planting, furniture and services in a conceptual design scene. The original studio supports editing and saved alternatives.','رابطه مسیر، گیاه، مبلمان و خدمات در صحنه مفهومی بررسی می‌شود. محیط اصلی ویرایش و ذخیره آلترناتیو دارد.']];
 function renderTabs(){seg('render-tabs',[['day',L('Day','روز')],['night',L('Night','شب')],['detail',L('Detail','جزئیات')]],view,v=>{view=v;$('render').src='assets/'+v+'.webp';renderTabs()})}
 function localized(){document.documentElement.lang=lang;document.body.dir=lang==='fa'?'rtl':'ltr';qa('[data-en]').forEach(x=>x.textContent=x.dataset[lang]);$('language').textContent=lang==='en'?'FA':'EN';$('workflow').innerHTML=workflow.map(([id,en,fa,de,df],i)=>`<a href="#${id}"><small>0${i+1}</small><strong>${L(en,fa)}</strong><span>${L(de,df)} ↗</span></a>`).join('');$('styles').innerHTML=styleList.map(([id,en,fa])=>`<div class="style-item ${['A02','A04'].includes(id)?'available':''}"><strong>${id} / ${L(en,fa)}</strong>${['A02','A04'].includes(id)?L('Interactive preview','پیش‌نمایش تعاملی'):L('Full software','نرم‌افزار کامل')}</div>`).join('');$('module-cards').innerHTML=modules.map(([img,en,fa,de,df])=>`<article class="module"><img src="assets/${img}.webp" loading="lazy" alt="${esc(en)}"><h3>${L(en,fa)}</h3><p>${L(de,df)}</p></article>`).join('');gaControls();drawGA();pathControls();drawPath();plantControls();drawPlant();renderTabs()};$('language').onclick=()=>{lang=lang==='en'?'fa':'en';localized()};
+let logoProgress=null, logoTime=0;
 function updateScroll(){
  const o=$('origin'),hold=$('vision-hold'),about=$('about'),story=$('cinematic-story');
  const h=o.querySelector('.origin-inner').offsetHeight||innerHeight, top=o.getBoundingClientRect().top;
@@ -33,7 +34,12 @@ function updateScroll(){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  story.style.setProperty('--background-travel',`${reduce?0:-Math.min(h,coveredPixels*.38)}px`);
  if(!reduce){
-  const growth=ease(0,.53,p),fade=ease(.60,.94,p),glow=ease(.48,.68,p)*(1-ease(.68,.96,p)),reveal=ease(.48,.92,p);
+  const now=performance.now(), target=ease(0,.53,p);
+  const dt=logoTime?Math.min(50,now-logoTime):16;logoTime=now;
+  if(logoProgress===null||p>=.60||Math.abs(target-logoProgress)<.002)logoProgress=target;
+  else logoProgress+=(target-logoProgress)*(1-Math.exp(-dt/85));
+  if(Math.abs(target-logoProgress)>=.002)scheduleScroll();
+  const growth=logoProgress,fade=ease(.60,.94,p),glow=ease(.48,.68,p)*(1-ease(.68,.96,p)),reveal=ease(.48,.92,p);
   qa('#gene-svg circle').forEach((el,i)=>{const s=i===0?1:clamp(growth*18-i+1);el.style.opacity=s;el.style.transform=`scale(${.45+.55*s})`});
   $('gene').style.filter=`drop-shadow(0 0 ${glow*25}px #d5f6a8) drop-shadow(0 0 ${glow*45}px #a9e88d)`;
   $('gene').style.transform=`scale(${1+fade*.10})`;
@@ -45,5 +51,5 @@ function updateScroll(){
  }
  window.LGParallax?.render(q,cover,reduce?clamp(-top/Math.max(1,h)):p);
 }
-let scheduled=false;function scheduleScroll(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{updateScroll();scheduled=false})}}
+let scheduled=false;function scheduleScroll(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;updateScroll()})}}
 addEventListener('scroll',scheduleScroll,{passive:true});addEventListener('resize',scheduleScroll);matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',scheduleScroll);localized();updateScroll();

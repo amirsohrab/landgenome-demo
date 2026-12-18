@@ -34,3 +34,15 @@
 .cinematic-story #about{background:linear-gradient(180deg,rgba(16,26,21,.15) 0%,rgba(16,26,21,.84) 85px,rgba(16,26,21,.96) 33%,#101a15 75%)}
 @media(max-width:650px){.cinematic-story .origin{height:145vh;height:145svh}.cinematic-story #vision-hold{height:84vh;height:84svh}.cinematic-story #about{background:linear-gradient(180deg,rgba(16,26,21,.15) 0%,rgba(16,26,21,.86) 65px,rgba(16,26,21,.97) 34%,#101a15 70%)}}
 @media(prefers-reduced-motion:reduce){.cinematic-story .origin,.cinematic-story #vision-hold{height:100vh;height:100svh}.cinematic-story .photo-stage{transform:none;will-change:auto}.cinematic-story #about{background:var(--bg)}}
+
+/* V2.3 — restrained entrance motion */
+@media (prefers-reduced-motion:no-preference){
+ .cinematic-story .origin{height:185vh;height:185svh}
+ .origin .orbits{animation:lgOrbitEnter 1.65s cubic-bezier(.2,.7,.25,1) both;transform-origin:center}
+ .origin .orbits circle,.origin .orbits path{animation:lgDashEnter 1.65s ease-out both}
+ .origin h1{animation:lgTypeIn 1.05s steps(10,end) .24s both;clip-path:inset(0 100% 0 0);width:max-content;max-width:100%;margin-inline:auto}
+ @media(max-width:650px){.cinematic-story .origin{height:170vh;height:170svh}}
+}
+@keyframes lgOrbitEnter{from{opacity:0;transform:scale(.91) rotate(-12deg)}to{opacity:.55;transform:scale(1) rotate(0)}}
+@keyframes lgDashEnter{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes lgTypeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
