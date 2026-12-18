@@ -1,4 +1,4 @@
-# LANDGENOME V3.1 — public interactive demo / cinematic parallax revision
+# LANDGENOME — public interactive demo 
 
 Static website. No backend or Python installation required. Upload the **contents** of this folder to a dedicated repository. In Settings > Pages, select Deploy from a branch, main, / (root). Open the Pages URL. For local testing, open index.html or serve the folder with `python -m http.server 8000`.
 
