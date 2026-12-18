@@ -46,3 +46,6 @@
 @keyframes lgOrbitEnter{from{opacity:0;transform:scale(.91) rotate(-12deg)}to{opacity:.55;transform:scale(1) rotate(0)}}
 @keyframes lgDashEnter{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 @keyframes lgTypeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* V2.8 cinematic loading */
+#intro-loading{display:none;font-size:10px;letter-spacing:.16em;color:#aebca7;margin:12px auto;width:170px;text-align:center}.lg-loading #intro-loading{display:block}.lg-loading .scrollprompt{display:none}.load-track{height:2px;background:#304537;margin-top:9px}.load-track i{display:block;height:100%;width:0;background:#c4d6a6;transition:width .2s}.lg-loading{overflow:hidden;overscroll-behavior:none}.lg-controlled{scroll-behavior:auto!important}.lg-loading #gene-svg .phase:not(:first-child) circle{opacity:0}

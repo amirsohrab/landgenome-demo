@@ -1,0 +1,16 @@
+/* V2.8: real asset readiness and bounded scroll-driven intro */
+(()=>{const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),loading=root.classList.contains('lg-loading');let release;window.LGIntroReady=new Promise(r=>release=r);let locked=loading, bypass=!loading, target=0, raf=0,last=0, touch=null, count=0;const start=performance.now();const bar=document.getElementById('intro-load-bar'),label=document.getElementById('intro-load-label');
+const limit=()=>{const o=document.getElementById('origin');return Math.max(0,o.offsetHeight-o.querySelector('.origin-inner').offsetHeight)+document.getElementById('vision-hold').offsetHeight};
+const jump=y=>window.scrollTo({top:y,behavior:'instant'});function stop(){bypass=true;cancelAnimationFrame(raf);raf=0;root.classList.remove('lg-controlled')}
+function unlock(){if(!locked){release();return}locked=false;root.classList.remove('lg-loading');if(!bypass&&!reduce.matches){jump(0);target=0;root.classList.add('lg-controlled')}release()}
+function progress(){count++;bar.style.width=Math.min(95,count/9*100)+'%'}addEventListener('lg-asset-ready',progress);
+const hero=document.getElementById('hero-img');const imageReady=hero.decode?hero.decode().catch(()=>{}):Promise.resolve();
+if(loading){jump(0);Promise.race([Promise.allSettled([imageReady,window.LGParallax.initialized,new Promise(r=>setTimeout(r,1700))]),new Promise(r=>setTimeout(r,12000))]).then(()=>{bar.style.width='100%';unlock()})}else release();
+function tick(now){raf=0;const y=scrollY, end=limit(),dt=last?Math.min(40,now-last):16;last=now;const speed=y<document.getElementById('origin').offsetHeight-innerHeight?innerHeight*.50:innerHeight*.48;const delta=target-y;const step=Math.sign(delta)*Math.min(Math.abs(delta),speed*dt/1000);jump(y+step);if(Math.abs(delta)>2)raf=requestAnimationFrame(tick);else{jump(target);last=0;if(target>=end-2)stop()}}
+function move(d){if(locked)return true;if(bypass||reduce.matches||scrollY>=limit()-2)return false;target=Math.max(0,Math.min(limit(),(raf?target:scrollY)+d));if(!raf){last=0;raf=requestAnimationFrame(tick)}return true}
+addEventListener('wheel',e=>{if(e.ctrlKey)return;const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);if(move(d))e.preventDefault()},{passive:false});
+addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0].clientY:null},{passive:true});addEventListener('touchmove',e=>{if(touch===null||e.touches.length!==1)return;const y=e.touches[0].clientY,d=touch-y;touch=y;if(move(d))e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;const d={ArrowDown:80,ArrowUp:-80,PageDown:innerHeight,PageUp:-innerHeight,' ':innerHeight,End:1e7,Home:-1e7}[e.key];if(d!==undefined&&move(e.shiftKey&&e.key===' '?-d:d))e.preventDefault()});
+// Explicit navigation and accessibility preferences always override the intro.
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){stop();unlock()}},true);reduce.addEventListener?.('change',()=>{if(reduce.matches){stop();unlock()}});addEventListener('hashchange',()=>{stop();unlock()});
+})();
